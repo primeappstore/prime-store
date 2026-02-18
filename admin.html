@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Admin - Control Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * { font-family: 'Outfit', sans-serif; }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+            background-size: 200% 200%;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5), 0 0 40px rgba(102, 126, 234, 0.3);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.5), 0 0 40px rgba(102, 126, 234, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(102, 126, 234, 0.7), 0 0 60px rgba(102, 126, 234, 0.5); }
+        }
+        
+        .status-online {
+            width: 10px; height: 10px; background: #10b981; border-radius: 50%;
+            animation: pulse-online 2s infinite; box-shadow: 0 0 10px #10b981;
+        }
+        
+        .status-banned {
+            width: 10px; height: 10px; background: #ef4444; border-radius: 50%;
+            animation: blink-red 1s infinite;
+        }
+        
+        @keyframes pulse-online {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        
+        @keyframes blink-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .fade-in { animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(102, 126, 234, 0.5); border-radius: 10px; }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .notification-badge { animation: bounce-badge 1s infinite; }
+        @keyframes bounce-badge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        input:focus, select:focus { outline: none; box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.5); }
+        
+        .file-upload-box {
+            border: 2px dashed rgba(102, 126, 234, 0.5);
+            transition: all 0.3s;
+        }
+        .file-upload-box:hover { border-color: rgba(102, 126, 234, 0.8); background: rgba(102, 126, 234, 0.1); }
+        
+        .progress-bar {
+            height: 4px;
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Header -->
+    <header class="glass-card sticky top-0 z-50 p-4 mx-2 sm:mx-4 mt-2 sm:mt-4 rounded-2xl">
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-purple-500 to-pink-500 p-2 sm:p-3 rounded-xl neon-glow">
+                    <i class="fa-solid fa-crown text-xl sm:text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-3xl font-black gradient-text">Prime Control</h1>
+                    <p class="text-gray-400 text-xs sm:text-sm">Admin Dashboard</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-2 w-full sm:w-auto">
+                <button onclick="switchTab('publish')" id="tab-publish" class="tab-active flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all">
+                    <i class="fa-solid fa-rocket mr-1"></i>Publish
+                </button>
+                <button onclick="switchTab('apps')" id="tab-apps" class="glass-card flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all">
+                    <i class="fa-solid fa-layer-group mr-1"></i>Apps
+                </button>
+                <button onclick="switchTab('control')" id="tab-control" class="glass-card flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all">
+                    <i class="fa-solid fa-shield-halved mr-1"></i>Control
+                    <span id="loginAttemptsBadge" class="hidden ml-1 bg-red-500 px-2 py-0.5 rounded-full text-xs notification-badge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-7xl">
+
+        <!-- ==================== PUBLISH SECTION ==================== -->
+        <div id="section-publish" class="fade-in">
+            <div class="glass-card p-4 sm:p-8 rounded-2xl sm:rounded-3xl">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-gradient-to-br from-blue-500 to-cyan-500 p-3 rounded-xl">
+                        <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-3xl font-black">Publish App</h2>
+                        <p class="text-gray-400 text-xs sm:text-sm">100% instant publish</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- App Name -->
+                    <div>
+                        <label class="block text-sm font-bold mb-2 text-purple-300">App Name *</label>
+                        <input type="text" id="appName" placeholder="e.g. WhatsApp" 
+                            class="w-full glass-card p-3 rounded-xl border border-white/10 bg-white/5 placeholder-gray-500 text-sm">
+                    </div>
+
+                    <!-- Section -->
+                    <div>
+                        <label class="block text-sm font-bold mb-2 text-purple-300">Section *</label>
+                        <select id="appType" class="w-full glass-card p-3 rounded-xl border border-white/10 bg-white/5 text-sm">
+                            <option value="apps">Apps</option>
+                            <option value="games">Games</option>
+                            <option value="premium">Premium</option>
+                        </select>
+                    </div>
+
+                    <!-- Pricing Row with Price Field -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-bold mb-2 text-purple-300">Pricing *</label>
+                            <select id="appPricing" onchange="togglePrice()" class="w-full glass-card p-3 rounded-xl border border-white/10 bg-white/5 text-sm">
+                                <option value="free">? Free</option>
+                                <option value="paid">? Paid</option>
+                            </select>
+                        </div>
+                        <div id="priceField" class="hidden">
+                            <label class="block text-sm font-bold mb-2 text-purple-300">Price (৳ Taka) *</label>
+                            <input type="number" id="appPrice" placeholder="99" 
+                                class="w-full glass-card p-3 rounded-xl border border-white/10 bg-white/5 placeholder-gray-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Icon Upload (Direct Photo) -->
+                    <div>
+                        <label class="block text-sm font-bold mb-2 text-purple-300">App Icon * <span class="text-gray-400 font-normal text-xs">(gallery থেকে ছবি select করো)</span></label>
+                        <div class="file-upload-box glass-card p-4 rounded-xl text-center cursor-pointer" onclick="document.getElementById('iconFile').click()">
+                            <input type="file" id="iconFile" accept="image/*" class="hidden" onchange="handleIconSelect(this)">
+                            <div id="iconUploadPlaceholder">
+                                <i class="fa-solid fa-image text-3xl text-purple-400 mb-2"></i>
+                                <p class="text-sm text-gray-400">ছবি select করতে tap করো</p>
+                                <p class="text-xs text-gray-500 mt-1">PNG / JPG / WEBP</p>
+                            </div>
+                            <div id="iconPreviewBox" class="hidden flex flex-col items-center">
+                                <img id="iconPreviewImg" src="" alt="Icon" class="w-20 h-20 rounded-2xl mx-auto object-cover border-2 border-purple-500">
+                                <p class="text-xs text-green-400 mt-2 font-bold">✅ Icon ready!</p>
+                                <p class="text-xs text-gray-400 mt-1">পরিবর্তন করতে আবার tap করো</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- APK URL -->
+                    <div>
+                        <label class="block text-sm font-bold mb-2 text-purple-300">APK Download URL * <span class="text-gray-400 font-normal text-xs">(Google Drive link)</span></label>
+                        <input type="url" id="appApkUrl" placeholder="https://drive.google.com/uc?export=download&id=FILE_ID" 
+                            class="w-full glass-card p-3 rounded-xl border border-white/10 bg-white/5 placeholder-gray-500 text-sm">
+                        <p class="text-xs text-yellow-400 mt-2">💡 Drive link format: drive.google.com/uc?export=download&id=<span class="text-white">তোমার_FILE_ID</span></p>
+                    </div>
+                </div>
+
+                <button onclick="publishApp()" id="publishBtn" class="w-full mt-6 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 p-4 rounded-xl font-black text-sm sm:text-base uppercase tracking-wider neon-glow hover:scale-[1.02] transition-all">
+                    <i class="fa-solid fa-rocket mr-2"></i>Publish to All Users
+                </button>
+            </div>
+
+            <!-- Stats Dashboard -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-6 mt-4 sm:mt-8">
+                <div class="glass-card p-3 sm:p-6 rounded-xl sm:rounded-2xl fade-in">
+                    <p class="text-gray-400 text-xs mb-1">Apps</p>
+                    <p class="text-2xl sm:text-4xl font-black gradient-text" id="statsApps">0</p>
+                </div>
+                <div class="glass-card p-3 sm:p-6 rounded-xl sm:rounded-2xl fade-in">
+                    <p class="text-gray-400 text-xs mb-1">Users</p>
+                    <p class="text-2xl sm:text-4xl font-black gradient-text" id="statsUsers">0</p>
+                </div>
+                <div class="glass-card p-3 sm:p-6 rounded-xl sm:rounded-2xl fade-in">
+                    <p class="text-gray-400 text-xs mb-1">Banned</p>
+                    <p class="text-2xl sm:text-4xl font-black text-red-500" id="statsBanned">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== APPS MANAGEMENT SECTION ==================== -->
+        <div id="section-apps" class="hidden fade-in">
+            <div class="glass-card p-4 sm:p-8 rounded-2xl sm:rounded-3xl">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-gradient-to-br from-green-500 to-teal-500 p-3 rounded-xl">
+                        <i class="fa-solid fa-layer-group text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-3xl font-black">Manage Apps</h2>
+                        <p class="text-gray-400 text-xs sm:text-sm">Delete, Hide বা Free/Paid change করো</p>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="flex gap-2 mb-4 text-xs sm:text-sm flex-wrap">
+                    <button onclick="filterApps('all')" id="appfilter-all" class="px-3 py-2 bg-purple-500 rounded-xl font-bold">All</button>
+                    <button onclick="filterApps('apps')" id="appfilter-apps" class="px-3 py-2 bg-white/10 rounded-xl font-bold">Apps</button>
+                    <button onclick="filterApps('games')" id="appfilter-games" class="px-3 py-2 bg-white/10 rounded-xl font-bold">Games</button>
+                    <button onclick="filterApps('premium')" id="appfilter-premium" class="px-3 py-2 bg-white/10 rounded-xl font-bold">Premium</button>
+                    <button onclick="filterApps('hidden')" id="appfilter-hidden" class="px-3 py-2 bg-white/10 rounded-xl font-bold">Hidden</button>
+                </div>
+
+                <!-- Apps List -->
+                <div id="appManageList" class="space-y-3 max-h-[600px] overflow-y-auto">
+                    <p class="text-gray-400 text-center py-10">Loading apps...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== USER CONTROL SECTION ==================== -->
+        <div id="section-control" class="hidden fade-in">
+            
+            <!-- Login Attempts Panel -->
+            <div id="loginAttemptsPanel" class="glass-card p-4 sm:p-6 rounded-2xl mb-4 sm:mb-6 border-2 border-red-500 hidden">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-red-500 p-2 sm:p-3 rounded-xl animate-pulse">
+                            <i class="fa-solid fa-exclamation-triangle text-xl sm:text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base sm:text-xl font-bold">Login Attempts</h3>
+                            <p class="text-xs text-gray-400">Banned users tried to login</p>
+                        </div>
+                    </div>
+                    <button onclick="clearAttempts()" class="px-3 py-2 text-sm bg-red-500/20 rounded-xl hover:bg-red-500/30 transition-all">
+                        Clear All
+                    </button>
+                </div>
+                <div id="attemptsList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            </div>
+
+            <!-- User Control Panel -->
+            <div class="glass-card p-4 sm:p-8 rounded-2xl sm:rounded-3xl">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-gradient-to-br from-red-500 to-orange-500 p-3 rounded-xl">
+                            <i class="fa-solid fa-shield-halved text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-3xl font-black">User Control</h2>
+                            <p class="text-gray-400 text-xs sm:text-sm">Full power</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 text-xs sm:text-sm">
+                        <button onclick="filterUsers('all')" id="filter-all" class="px-3 py-2 bg-white/10 rounded-xl font-bold">All</button>
+                        <button onclick="filterUsers('online')" id="filter-online" class="px-3 py-2 bg-white/10 rounded-xl font-bold">Online</button>
+                        <button onclick="filterUsers('banned')" id="filter-banned" class="px-3 py-2 bg-white/10 rounded-xl font-bold">Banned</button>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="mb-4">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="userSearch" placeholder="Search..." 
+                            class="w-full glass-card p-3 pl-10 rounded-xl border border-white/10 bg-white/5 placeholder-gray-500 text-sm">
+                    </div>
+                </div>
+
+                <!-- Users Grid -->
+                <div id="usersList" class="space-y-3 max-h-[600px] overflow-y-auto">
+                    <p class="text-gray-400 text-center py-10">Loading users...</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- STATUS MODAL -->
+    <div id="statusModal" class="fixed inset-0 z-50 hidden items-center justify-center px-4" style="background:rgba(0,0,0,0.7)">
+        <div class="glass-card w-full max-w-sm rounded-2xl p-6">
+            <h3 class="text-lg font-black mb-1">App Status বদলাও</h3>
+            <p id="statusModalAppName" class="text-gray-400 text-sm mb-5"></p>
+            <div class="space-y-3">
+                <button onclick="applyStatus('normal')" class="w-full py-3 rounded-xl font-bold bg-white/10 text-white text-sm">⚪ Normal — কোনো badge নেই</button>
+                <button onclick="applyStatus('limited')" class="w-full py-3 rounded-xl font-bold bg-yellow-500/20 text-yellow-300 text-sm">🟡 Limited — সীমিত stock</button>
+                <button onclick="applyStatus('stockout')" class="w-full py-3 rounded-xl font-bold bg-red-500/20 text-red-300 text-sm">🔴 Stock Out — বন্ধ (Get button disable)</button>
+            </div>
+            <button onclick="closeStatusModal()" class="w-full mt-4 py-3 rounded-xl font-bold bg-white/5 text-gray-400 text-sm">Cancel</button>
+        </div>
+    </div>
+
+    <!-- PRICE MODAL -->
+    <div id="priceModal" class="fixed inset-0 z-50 hidden items-center justify-center px-4" style="background:rgba(0,0,0,0.7)">
+        <div class="glass-card w-full max-w-sm rounded-2xl p-6">
+            <h3 class="text-lg font-black mb-4">Price দাও</h3>
+            <input type="number" id="priceModalInput" placeholder="e.g. 99" class="w-full glass-card p-3 rounded-xl border border-white/10 bg-white/5 text-sm mb-4">
+            <button onclick="applyPaid()" class="w-full py-3 rounded-xl font-bold bg-green-500/20 text-green-300 text-sm">✅ Paid করো</button>
+            <button onclick="closePriceModal()" class="w-full mt-3 py-3 rounded-xl font-bold bg-white/5 text-gray-400 text-sm">Cancel</button>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAYYjvkfzsQuC4oYpds9jBLVg3qqkol5Uo",
+            authDomain: "diamond-loot-10789.firebaseapp.com",
+            databaseURL: "https://diamond-loot-10789-default-rtdb.firebaseio.com",
+            projectId: "diamond-loot-10789",
+            storageBucket: "diamond-loot-10789.firebasestorage.app",
+            messagingSenderId: "1016644681474",
+            appId: "1:1016644681474:web:e0319035b7f6c1ec93cc1b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let allUsers = [];
+        let currentFilter = 'all';
+
+        // ==================== ICON PHOTO SELECT ====================
+        let iconBase64 = '';
+
+        window.handleIconSelect = (input) => {
+            const file = input.files[0];
+            if(!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                iconBase64 = e.target.result; // base64 string
+                document.getElementById('iconPreviewImg').src = iconBase64;
+                document.getElementById('iconUploadPlaceholder').classList.add('hidden');
+                document.getElementById('iconPreviewBox').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // ==================== TAB SWITCHING ====================
+        window.switchTab = (tab) => {
+            ['publish', 'apps', 'control'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).classList.remove('tab-active');
+                document.getElementById(`tab-${t}`).classList.add('glass-card');
+            });
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).classList.add('tab-active');
+            document.getElementById(`tab-${tab}`).classList.remove('glass-card');
+
+            if(tab === 'control') { loadUsers(); checkLoginAttempts(); }
+            if(tab === 'apps') { loadApps(); }
+        };
+
+        // ==================== APPS MANAGEMENT ====================
+        let allAppsData = [];
+        let currentAppFilter = 'all';
+
+        function loadApps() {
+            onValue(ref(db, 'store_items'), (snapshot) => {
+                const data = snapshot.val();
+                allAppsData = data ? Object.entries(data).map(([id, val]) => ({id, ...val})) : [];
+                renderApps();
+            });
+        }
+
+        function renderApps(filter = currentAppFilter) {
+            const list = document.getElementById('appManageList');
+            list.innerHTML = '';
+
+            let filtered = allAppsData;
+            if(filter === 'hidden') filtered = filtered.filter(a => a.hidden === true);
+            else if(filter !== 'all') filtered = filtered.filter(a => a.type === filter && a.hidden !== true);
+            else filtered = filtered.filter(a => a.hidden !== true);
+
+            if(filtered.length === 0) {
+                list.innerHTML = '<p class="text-gray-400 text-center py-10">কোনো app নেই।</p>';
+                return;
+            }
+
+            filtered.forEach(app => {
+                const isHidden = app.hidden === true;
+                const isPaid = app.pricing === 'paid';
+                list.innerHTML += `
+                    <div class="glass-card p-3 rounded-xl border ${isHidden ? 'border-yellow-500/50' : 'border-white/10'} fade-in">
+                        <div class="flex items-center gap-3">
+                            <img src="${app.icon}" class="w-14 h-14 rounded-xl object-cover border border-white/10 flex-shrink-0"
+                                onerror="this.src='https://cdn-icons-png.flaticon.com/512/2897/2897435.png'">
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-bold text-sm truncate">${app.name}</h3>
+                                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                    <span class="text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300">${app.type}</span>
+                                    <span class="text-xs px-2 py-0.5 rounded-full ${isPaid ? 'bg-green-500/20 text-green-300' : 'bg-gray-500/20 text-gray-300'}">${isPaid ? app.price : 'Free'}</span>
+                                    ${isHidden ? '<span class="text-xs px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300">Hidden</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-3">
+                            <button onclick="toggleHideApp('${app.id}', ${isHidden})"
+                                class="py-2 text-xs rounded-lg font-bold ${isHidden ? 'bg-green-500/20 text-green-300' : 'bg-yellow-500/20 text-yellow-300'}">
+                                <i class="fa-solid ${isHidden ? 'fa-eye' : 'fa-eye-slash'} mr-1"></i>${isHidden ? 'Show' : 'Hide'}
+                            </button>
+                            <button onclick="togglePricingApp('${app.id}', '${app.pricing}', '${app.price}')"
+                                class="py-2 text-xs rounded-lg font-bold ${isPaid ? 'bg-blue-500/20 text-blue-300' : 'bg-green-500/20 text-green-300'}">
+                                <i class="fa-solid fa-tag mr-1"></i>${isPaid ? '→ Free' : '→ Paid'}
+                            </button>
+                            <button onclick="setAppStatus('${app.id}', '${(app.name||'').replace(/'/g,'')}')"
+                                class="py-2 text-xs rounded-lg font-bold ${app.status === 'stockout' ? 'bg-red-500/20 text-red-300' : app.status === 'limited' ? 'bg-yellow-500/20 text-yellow-300' : 'bg-white/10 text-gray-300'}">
+                                <i class="fa-solid fa-circle-dot mr-1"></i>${app.status === 'stockout' ? '🔴 Stock Out' : app.status === 'limited' ? '🟡 Limited' : '⚪ Normal'}
+                            </button>
+                            <button onclick="deleteApp('${app.id}', '${app.name}')"
+                                class="py-2 text-xs bg-red-500/20 text-red-300 rounded-lg font-bold">
+                                <i class="fa-solid fa-trash mr-1"></i>Delete
+                            </button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        window.filterApps = (filter) => {
+            currentAppFilter = filter;
+            ['all','apps','games','premium','hidden'].forEach(f => {
+                const btn = document.getElementById(`appfilter-${f}`);
+                btn.classList.remove('bg-purple-500');
+                btn.classList.add('bg-white/10');
+            });
+            document.getElementById(`appfilter-${filter}`).classList.add('bg-purple-500');
+            document.getElementById(`appfilter-${filter}`).classList.remove('bg-white/10');
+            renderApps(filter);
+        };
+
+        window.toggleHideApp = (id, isHidden) => {
+            update(ref(db, 'store_items/' + id), { hidden: !isHidden })
+            .then(() => alert(`✅ App ${isHidden ? 'Visible' : 'Hidden'} করা হয়েছে!`));
+        };
+
+        window.togglePricingApp = (id, currentPricing, currentPrice) => {
+            if(currentPricing === 'paid') {
+                if(confirm('Free করবে?')) {
+                    update(ref(db, 'store_items/' + id), { pricing: 'free', price: 'Free' })
+                    .then(() => alert('✅ App Free করা হয়েছে!'));
+                }
+            } else {
+                // Price modal খোলো
+                window._pricingAppId = id;
+                document.getElementById('priceModalInput').value = '';
+                document.getElementById('priceModal').classList.remove('hidden');
+                document.getElementById('priceModal').style.display = 'flex';
+            }
+        };
+
+        window.applyPaid = () => {
+            const price = document.getElementById('priceModalInput').value.trim();
+            if(!price) return alert('❌ Price দাও!');
+            update(ref(db, 'store_items/' + window._pricingAppId), { pricing: 'paid', price: `৳${price}` })
+            .then(() => { alert('✅ App Paid করা হয়েছে!'); closePriceModal(); });
+        };
+
+        window.closePriceModal = () => {
+            document.getElementById('priceModal').style.display = 'none';
+        };
+
+        window.setAppStatus = (id, appName) => {
+            window._statusAppId = id;
+            document.getElementById('statusModalAppName').textContent = appName;
+            document.getElementById('statusModal').classList.remove('hidden');
+            document.getElementById('statusModal').style.display = 'flex';
+        };
+
+        window.applyStatus = (status) => {
+            const val = status === 'normal' ? '' : status;
+            update(ref(db, 'store_items/' + window._statusAppId), { status: val })
+            .then(() => { alert(`✅ Status update হয়েছে!`); closeStatusModal(); });
+        };
+
+        window.closeStatusModal = () => {
+            document.getElementById('statusModal').style.display = 'none';
+        };
+
+        window.deleteApp = (id, name) => {
+            if(confirm(`⚠️ "${name}" permanently delete করবে?`)) {
+                remove(ref(db, 'store_items/' + id))
+                .then(() => alert('✅ App deleted!'));
+            }
+        };
+
+        window.togglePrice = () => {
+            const pricing = document.getElementById('appPricing').value;
+            document.getElementById('priceField').classList.toggle('hidden', pricing !== 'paid');
+        };
+
+        // ==================== PUBLISH APP ====================
+        window.publishApp = async () => {
+            const name = document.getElementById('appName').value.trim();
+            const category = document.getElementById('appType').value;
+            const type = document.getElementById('appType').value;
+            const pricing = document.getElementById('appPricing').value;
+            const price = document.getElementById('appPrice').value.trim();
+            const size = '';
+            const apkUrl = document.getElementById('appApkUrl').value.trim();
+
+            if(!name || !iconBase64 || !apkUrl) {
+                alert("⚠️ সব field পূরণ করো! Icon select করতে ভুলো না।");
+                return;
+            }
+
+            if(pricing === 'paid' && !price) {
+                alert("⚠️ Please enter price for paid app!");
+                return;
+            }
+
+            const publishBtn = document.getElementById('publishBtn');
+            publishBtn.disabled = true;
+            publishBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Publishing...';
+
+            try {
+                const appData = {
+                    name, 
+                    category, 
+                    size,
+                    type,
+                    pricing,
+                    price: pricing === 'paid' ? `৳${price}` : 'Free',
+                    icon: iconBase64,
+                    download_url: apkUrl,
+                    publishedAt: new Date().toISOString(),
+                    publishedBy: "Admin"
+                };
+
+                const newAppRef = push(ref(db, 'store_items'));
+                await set(newAppRef, appData);
+
+                alert("✅ App Published Successfully!");
+                
+                // Reset form
+                document.querySelectorAll('input[type="text"], input[type="number"], input[type="url"]').forEach(i => i.value = '');
+                document.getElementById('iconFile').value = '';
+                document.getElementById('priceField').classList.add('hidden');
+                document.getElementById('iconPreviewBox').classList.add('hidden');
+                document.getElementById('iconUploadPlaceholder').classList.remove('hidden');
+                iconBase64 = '';
+                
+                updateStats();
+            } catch(err) {
+                alert("❌ Error: " + err.message);
+            } finally {
+                publishBtn.disabled = false;
+                publishBtn.innerHTML = '<i class="fa-solid fa-rocket mr-2"></i>Publish to All Users';
+            }
+        };
+
+        // ==================== USER CONTROL ====================
+        function loadUsers() {
+            onValue(ref(db, 'users'), (snapshot) => {
+                const users = snapshot.val();
+                allUsers = users ? Object.entries(users).map(([uid, data]) => ({uid, ...data})) : [];
+                renderUsers();
+                updateStats();
+            });
+        }
+
+        function renderUsers(filter = currentFilter, searchQuery = '') {
+            const usersList = document.getElementById('usersList');
+            usersList.innerHTML = '';
+
+            let filtered = allUsers;
+
+            if(filter === 'online') filtered = filtered.filter(u => isOnline(u.loginTimestamp));
+            else if(filter === 'banned') filtered = filtered.filter(u => u.banned === true);
+
+            if(searchQuery) {
+                filtered = filtered.filter(u => 
+                    (u.name || '').toLowerCase().includes(searchQuery) ||
+                    (u.email || '').toLowerCase().includes(searchQuery) ||
+                    (u.location || '').toLowerCase().includes(searchQuery)
+                );
+            }
+
+            if(filtered.length === 0) {
+                usersList.innerHTML = '<p class="text-gray-400 text-center py-10">No users found.</p>';
+                return;
+            }
+
+            filtered.forEach(user => {
+                const online = isOnline(user.loginTimestamp);
+                const banned = user.banned === true;
+
+                usersList.innerHTML += `
+                    <div class="glass-card p-4 rounded-xl border ${banned ? 'border-red-500' : 'border-white/10'} fade-in">
+                        <div class="flex items-center gap-3 mb-3">
+                            <img src="${user.photo || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'}" 
+                                class="w-12 h-12 rounded-full border-2 ${banned ? 'border-red-500' : 'border-purple-500'} object-cover">
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-bold text-sm truncate">${user.name || 'Unknown'}</h3>
+                                <p class="text-xs text-gray-400 truncate">${user.email || 'No email'}</p>
+                                <div class="flex items-center gap-2 mt-1">
+                                    ${banned ? 
+                                        '<span class="status-banned"></span><span class="text-red-500 text-xs font-bold">BANNED</span>' :
+                                        online ? 
+                                            '<span class="status-online"></span><span class="text-green-500 text-xs font-bold">ONLINE</span>' :
+                                            '<span class="text-gray-500 text-xs">OFFLINE</span>'
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Stats WITH LOCATION -->
+                        <div class="grid grid-cols-2 gap-2 mb-3 text-xs">
+                            <div class="bg-white/5 p-2 rounded-lg">
+                                <p class="text-gray-400">Location</p>
+                                <p class="font-bold truncate">${user.location || 'Unknown'}</p>
+                            </div>
+                            <div class="bg-white/5 p-2 rounded-lg">
+                                <p class="text-gray-400">Downloads</p>
+                                <p class="font-bold">${user.downloadCount || 0}</p>
+                            </div>
+                            <div class="bg-white/5 p-2 rounded-lg">
+                                <p class="text-gray-400">Last Activity</p>
+                                <p class="font-bold">${user.currentSection || 'None'}</p>
+                            </div>
+                            <div class="bg-white/5 p-2 rounded-lg">
+                                <p class="text-gray-400">Last Login</p>
+                                <p class="font-bold">${formatDate(user.lastLogin)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Control Buttons -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="toggleBan('${user.uid}', ${banned})" 
+                                class="px-3 py-2 text-xs rounded-lg font-bold transition-all ${banned ? 'bg-green-500/20' : 'bg-red-500/20'}">
+                                <i class="fa-solid ${banned ? 'fa-check' : 'fa-ban'} mr-1"></i>${banned ? 'Unban' : 'Ban'}
+                            </button>
+                            <button onclick="forceLogout('${user.uid}')" 
+                                class="px-3 py-2 text-xs bg-orange-500/20 rounded-lg font-bold transition-all">
+                                <i class="fa-solid fa-right-from-bracket mr-1"></i>Logout
+                            </button>
+                            <button onclick="viewActivity('${user.uid}')" 
+                                class="px-3 py-2 text-xs bg-blue-500/20 rounded-lg font-bold transition-all">
+                                <i class="fa-solid fa-chart-line mr-1"></i>Activity
+                            </button>
+                            <button onclick="deleteUser('${user.uid}')" 
+                                class="px-3 py-2 text-xs bg-red-500/20 rounded-lg font-bold transition-all">
+                                <i class="fa-solid fa-trash mr-1"></i>Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.toggleBan = (uid, banned) => {
+            if(confirm(`${banned ? 'Unban' : 'Ban'} this user?`)) {
+                update(ref(db, 'users/' + uid), {
+                    banned: !banned,
+                    bannedAt: !banned ? new Date().toISOString() : null
+                }).then(() => {
+                    alert(`✅ User ${banned ? 'unbanned' : 'banned'}!`);
+                    loadUsers();
+                });
+            }
+        };
+
+        window.forceLogout = (uid) => {
+            if(confirm('Force logout this user?')) {
+                update(ref(db, 'users/' + uid), {
+                    forceLogout: true,
+                    forceLogoutAt: new Date().toISOString()
+                }).then(() => alert('✅ User will be logged out!'));
+            }
+        };
+
+        window.viewActivity = (uid) => {
+            const user = allUsers.find(u => u.uid === uid);
+            if(user) {
+                alert(`📊 User Activity Report
+
+Name: ${user.name}
+Email: ${user.email}
+
+ Location: ${user.location || 'Unknown'}
+ Total Downloads: ${user.downloadCount || 0}
+ Current Section: ${user.currentSection || 'None'}
+ Last Login: ${user.lastLogin || 'Never'}
+ User ID: ${user.uid}
+                `);
+            }
+        };
+
+        window.deleteUser = (uid) => {
+            if(confirm('⚠️ PERMANENTLY DELETE this user?')) {
+                remove(ref(db, 'users/' + uid))
+                .then(() => {
+                    alert('✅ User deleted!');
+                    loadUsers();
+                });
+            }
+        };
+
+        window.filterUsers = (filter) => {
+            currentFilter = filter;
+            ['all', 'online', 'banned'].forEach(f => {
+                document.getElementById(`filter-${f}`).classList.remove('bg-purple-500');
+                document.getElementById(`filter-${f}`).classList.add('bg-white/10');
+            });
+            document.getElementById(`filter-${filter}`).classList.add('bg-purple-500');
+            renderUsers(filter);
+        };
+
+        document.getElementById('userSearch').oninput = (e) => {
+            renderUsers(currentFilter, e.target.value.toLowerCase());
+        };
+
+        // ==================== LOGIN ATTEMPTS ====================
+        function checkLoginAttempts() {
+            onValue(ref(db, 'login_attempts'), (snapshot) => {
+                const attempts = snapshot.val();
+                if(!attempts) {
+                    document.getElementById('loginAttemptsPanel').classList.add('hidden');
+                    document.getElementById('loginAttemptsBadge').classList.add('hidden');
+                    return;
+                }
+
+                const attemptsList = Object.entries(attempts).map(([id, data]) => ({id, ...data}));
+                document.getElementById('loginAttemptsBadge').innerText = attemptsList.length;
+                document.getElementById('loginAttemptsBadge').classList.remove('hidden');
+                document.getElementById('loginAttemptsPanel').classList.remove('hidden');
+
+                const attemptsDiv = document.getElementById('attemptsList');
+                attemptsDiv.innerHTML = attemptsList.map(attempt => `
+                    <div class="bg-red-500/10 p-3 rounded-xl flex items-center justify-between text-sm">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-bold truncate">${attempt.email}</p>
+                            <p class="text-xs text-gray-400">${attempt.timestamp}</p>
+                        </div>
+                        <button onclick="approveUser('${attempt.uid}')" class="px-3 py-1 text-xs bg-green-500 rounded-lg font-bold ml-2">
+                            Approve
+                        </button>
+                    </div>
+                `).join('');
+            });
+        }
+
+        window.approveUser = (uid) => {
+            update(ref(db, 'users/' + uid), { banned: false })
+            .then(() => {
+                remove(ref(db, `login_attempts/${uid}`));
+                alert('✅ User approved!');
+            });
+        };
+
+        window.clearAttempts = () => {
+            if(confirm('Clear all?')) {
+                remove(ref(db, 'login_attempts')).then(() => alert('✅ Cleared!'));
+            }
+        };
+
+        // ==================== HELPERS ====================
+        function isOnline(timestamp) {
+            if(!timestamp) return false;
+            const now = new Date();
+            const loginTime = new Date(timestamp);
+            return (now - loginTime) < 5 * 60 * 1000;
+        }
+
+        function formatDate(dateStr) {
+            if(!dateStr) return 'Never';
+            try {
+                return dateStr.split(',')[0];
+            } catch {
+                return 'Unknown';
+            }
+        }
+
+        function updateStats() {
+            onValue(ref(db, 'store_items'), (snap) => {
+                const apps = snap.val();
+                document.getElementById('statsApps').innerText = apps ? Object.keys(apps).length : 0;
+            }, { onlyOnce: true });
+
+            onValue(ref(db, 'users'), (snap) => {
+                const users = snap.val();
+                const userList = users ? Object.values(users) : [];
+                document.getElementById('statsUsers').innerText = userList.length;
+                document.getElementById('statsBanned').innerText = userList.filter(u => u.banned === true).length;
+            }, { onlyOnce: true });
+        }
+
+        updateStats();
+        setInterval(updateStats, 10000);
+    </script>
+
+</body>
+</html>
